@@ -15,7 +15,6 @@
   (:require [clojure.term.colors :refer :all])
 
   (:require [clojure.tools.cli      :refer  [parse-opts]]
-            [clojure.data.json      :as json]
             [clojure.string         :as s])
   (:import  [org.webbitserver WebServer WebServers WebSocketHandler]
             [org.webbitserver.handler StaticFileHandler])

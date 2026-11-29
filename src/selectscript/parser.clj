@@ -115,7 +115,7 @@
     (visitValue        [ctx] (-value        ctx))
     (visitVariable     [ctx] (-variable     ctx))
 
-    (visitYield        [ctx] (-yield        ctx))
+    (visitYield_s2     [ctx] (-yield        ctx))
 
     (visitEx_ex        [ctx] (ss:op :EX  [(visit (.e1 ctx))]))
     (visitEx_not       [ctx] (ss:op :NOT [(visit (.e1 ctx))]))

@@ -1,0 +1,101 @@
+From a177ce6f7c0e5012193bee8c5f93eec0a845ef38 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:28:20 +0000
+Subject: [PATCH] Fix memory bugs found by GCC 13 and the clang static analyzer
+
+- dyn_encode: DICT case fell through into REFERENCE and dereferenced the
+  dict data as a reference after encoding
+- dyn_strcat2: the realloc'ed pointer was lost (use-after-free for the
+  caller when realloc moved the string), the function now returns it
+- dyn_dict_resize: keep the old key array if realloc fails (leak) and use
+  the correct element size in malloc/realloc
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01FAbNLK6J96iqH2xnKy2U9g
+---
+ dynamic_dict.c     |  7 ++++---
+ dynamic_encoding.c |  2 +-
+ dynamic_string.c   | 13 ++++++++++---
+ dynamic_string.h   |  2 +-
+ 4 files changed, 16 insertions(+), 8 deletions(-)
+
+diff --git a/dynamic_dict.c b/dynamic_dict.c
+index 05db007..dbad010 100644
+--- a/dynamic_dict.c
++++ b/dynamic_dict.c
+@@ -31,7 +31,7 @@ trilean dyn_set_dict (dyn_c* dyn, dyn_ushort length)
+     if (dict) {
+         DYN_INIT(&dict->value);
+         if (dyn_set_list_len(&dict->value, length)) {
+-            dict->key = (dyn_str*) malloc(length * sizeof(dyn_str*));
++            dict->key = (dyn_str*) malloc(length * sizeof(dyn_str));
+             if (dict->key) {
+                 dyn_ushort i;
+                 for (i=0; i<length; ++i)
+@@ -113,8 +113,9 @@ trilean dyn_dict_resize(dyn_c* dict, dyn_ushort size)
+ 
+     if (size > space)
+         if (dyn_list_resize(&ptr->value, size)) {
+-            ptr->key = (dyn_str*) realloc(ptr->key, size * sizeof(dyn_str*));
+-            if (ptr->key) {
++            dyn_str* keys = (dyn_str*) realloc(ptr->key, size * sizeof(dyn_str));
++            if (keys) {
++                ptr->key = keys;
+                 for (; space<size; ++space)
+                     ptr->key[space] = NULL;
+                 return DYN_TRUE;
+diff --git a/dynamic_encoding.c b/dynamic_encoding.c
+index b458eef..f829d58 100644
+--- a/dynamic_encoding.c
++++ b/dynamic_encoding.c
+@@ -130,7 +130,7 @@ START:
+ //                to = dyn_encode(to, );
+ //            }
+             //to = copy_buffer(from->data.str, to, dyn_string_len(from)+1);
+-
++            break;
+         }
+         case REFERENCE2:
+         case REFERENCE: from=from->data.ref;
+diff --git a/dynamic_string.c b/dynamic_string.c
+index 4392343..274e9b1 100644
+--- a/dynamic_string.c
++++ b/dynamic_string.c
+@@ -72,11 +72,18 @@ void dyn_strcat(dyn_str destination, dyn_const_str source)
+  *                      concatenated resulting string.
+  *  @param source       C string to be appended. This should not overlap
+  *                      destination.
++ *
++ *  @returns pointer to the (possibly moved) destination string, the caller has
++ *           to use this pointer afterwards, since realloc may relocate the
++ *           memory; NULL if no memory could be allocated, in this case the
++ *           original destination remains valid and unchanged.
+  */
+-void dyn_strcat2(dyn_str destination, dyn_const_str source)
++dyn_str dyn_strcat2(dyn_str destination, dyn_const_str source)
+ {
+-    destination = (dyn_str) realloc(destination, dyn_strlen(destination)+dyn_strlen(source)+1);
+-    dyn_strcat(destination, source);
++    dyn_str rslt = (dyn_str) realloc(destination, dyn_strlen(destination)+dyn_strlen(source)+1);
++    if (rslt)
++        dyn_strcat(rslt, source);
++    return rslt;
+ }
+ 
+ /**
+diff --git a/dynamic_string.h b/dynamic_string.h
+index ca1169b..5676bce 100644
+--- a/dynamic_string.h
++++ b/dynamic_string.h
+@@ -24,7 +24,7 @@ dyn_ushort dyn_strlen   (dyn_const_str str);
+ /** @brief Concatenate strings                                                */
+ void       dyn_strcat   (dyn_str destination, dyn_const_str source);
+ /** @brief Concatenate strings, required memory is automatically allocated.   */
+-void       dyn_strcat2  (dyn_str destination, dyn_const_str source);
++dyn_str    dyn_strcat2  (dyn_str destination, dyn_const_str source);
+ /** @brief Copy string.                                                       */
+ void       dyn_strcpy   (dyn_str destination, dyn_const_str source);
+ /** @brief Integer to ASCII-string conversion.                                */
+-- 
+2.43.0
+

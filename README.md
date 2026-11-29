@@ -20,8 +20,10 @@ There is syntax highlighting support for several editors available:
 This system was only tested on Linux and Arduino...
 
 * git ;)
-* gcc
-* Java and Clojure (see: https://leiningen.org)
+* gcc (or clang)
+* Java 11 or newer (tested with OpenJDK 21)
+* Leiningen 2.9 or newer (see: https://leiningen.org), Clojure 1.12 and ANTLR
+  4.13 are fetched automatically
 
 ### Download
 
@@ -39,9 +41,28 @@ the compiler was implemented in Clojure.
 
 ``` bash
 cd SelectScriptC
-lein install      # install all Clojure dependencies
-make              # build the entire project
+make patch-vm     # optional: apply the VM fixes from patches/ (see below)
+make              # fetch dependencies, build the VM (libS2.so) and the compiler
 ```
+
+`make antlr` regenerates the Java parser from
+[`resources/SelectScript.g4`](resources/SelectScript.g4), the ANTLR tool jar is
+downloaded on first use.
+
+### VM patches
+
+The virtual machine [SandhillSkipper](https://github.com/andre-dietrich/SandhillSkipper)
+and its type system [dynamiC](https://github.com/andre-dietrich/dynamiC) are
+included as git submodules. The folder [`patches/`](patches) contains fixes for
+both that are not yet merged upstream:
+
+* `dynamiC`: dictionary encoding fell through into the reference case,
+  use-after-free in `dyn_strcat2`, leak in `dyn_dict_resize`
+* `SandhillSkipper`: wrong trace output for `CALL_FCT`/`EXIT`/`IT_GROUP`,
+  division by zero for empty dictionary columns in `FROM`, adaption to the
+  new `dyn_strcat2`
+
+Apply them with `make patch-vm` (or `git am` in the submodule folders).
 
 Run the following command to install the `S2c` to `/usr/local/bin`.
 
@@ -59,7 +80,7 @@ All test-cases are defined in folder `test`, to run all test use the following
 command:
 
 ``` bash
-lein test
+make test   # builds libS2.so and runs: lein test
 ```
 
 To only test a certain file use:

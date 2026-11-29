@@ -58,7 +58,7 @@
         (do (.setByte buf i (let [x (first c)]
                               (if (< x 128)
                                 x
-                                (- 255 x))))
+                                (- x 256))))
             (recur (rest c) (inc i)))))))
 
 

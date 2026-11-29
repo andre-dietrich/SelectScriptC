@@ -1,4 +1,4 @@
-// Generated from SelectScript.g4 by ANTLR 4.5.3
+// Generated from SelectScript.g4 by ANTLR 4.13.2
 package S2;
 import org.antlr.v4.runtime.tree.AbstractParseTreeVisitor;
 
@@ -10,6 +10,7 @@ import org.antlr.v4.runtime.tree.AbstractParseTreeVisitor;
  * @param <T> The return type of the visit operation. Use {@link Void} for
  * operations with no return type.
  */
+@SuppressWarnings("CheckReturnValue")
 public class SelectScriptBaseVisitor<T> extends AbstractParseTreeVisitor<T> implements SelectScriptVisitor<T> {
 	/**
 	 * {@inheritDoc}
@@ -500,5 +501,5 @@ public class SelectScriptBaseVisitor<T> extends AbstractParseTreeVisitor<T> impl
 	 * <p>The default implementation returns the result of calling
 	 * {@link #visitChildren} on {@code ctx}.</p>
 	 */
-	@Override public T visitYield(SelectScriptParser.YieldContext ctx) { return visitChildren(ctx); }
+	@Override public T visitYield_s2(SelectScriptParser.Yield_s2Context ctx) { return visitChildren(ctx); }
 }

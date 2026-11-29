@@ -1,4 +1,4 @@
-// Generated from SelectScript.g4 by ANTLR 4.5.3
+// Generated from SelectScript.g4 by ANTLR 4.13.2
 package S2;
 import org.antlr.v4.runtime.tree.ParseTreeVisitor;
 
@@ -450,9 +450,9 @@ public interface SelectScriptVisitor<T> extends ParseTreeVisitor<T> {
 	 */
 	T visitVariable(SelectScriptParser.VariableContext ctx);
 	/**
-	 * Visit a parse tree produced by {@link SelectScriptParser#yield}.
+	 * Visit a parse tree produced by {@link SelectScriptParser#yield_s2}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
-	T visitYield(SelectScriptParser.YieldContext ctx);
+	T visitYield_s2(SelectScriptParser.Yield_s2Context ctx);
 }

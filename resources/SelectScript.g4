@@ -389,7 +389,7 @@ special2
 
 stmt
 	: import_s2
-	| yield
+	| yield_s2
 	| assign
 	| pipe
 	| expr
@@ -421,6 +421,6 @@ variable
 	: name_ = (IDENTIFIER | DEL_F | MEM_F)
 ;
 
-yield
+yield_s2
 	: YIELD elem_ = atom
 ;
