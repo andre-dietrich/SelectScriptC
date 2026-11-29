@@ -34,3 +34,5 @@ runtime/lib2s.so
 hs_err_pid*.log
 native/**/*.so
 src/antlr/*.interp
+bench/bench
+bench/*.inc

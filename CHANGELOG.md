@@ -14,3 +14,8 @@ All notable changes to this project will be documented in this file. This change
 ### Fixed
 - `vm:prog` converted bytes > 127 with `255 - x` instead of `x - 256`
 - VM fixes in `patches/` (see README)
+- `vm_size()` crashed for programs with procedures without an info string
+
+### Performance
+- VM built with `-O2`, inlined `dyn_free` fast path, less realloc churn for
+  lists: the VM is 2.1-2.5x faster (see `bench/`)

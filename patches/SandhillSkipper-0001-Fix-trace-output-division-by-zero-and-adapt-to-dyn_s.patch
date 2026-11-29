@@ -1,7 +1,8 @@
 From 7e7c0f1ce0bf0f724a481b595b221a3769c193ff Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 29 Nov 2026 18:28:20 +0000
-Subject: [PATCH] Fix trace output, division by zero and adapt to dyn_strcat2
+Subject: [PATCH 1/2] Fix trace output, division by zero and adapt to
+ dyn_strcat2
 
 - vm_trace: CALL_FCT/CALL_FCTX/EXIT/IT_GROUP fell through to IT_AS and
   printed the parameter as signed char

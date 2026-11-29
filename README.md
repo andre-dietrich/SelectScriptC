@@ -64,6 +64,34 @@ both that are not yet merged upstream:
 
 Apply them with `make patch-vm` (or `git am` in the submodule folders).
 
+Additionally they contain performance changes for the VM: it is now built
+with `-O2` (it was built without optimization), `dyn_free` has an inlined
+fast path for value types and lists do not shrink/grow on every push/pop at
+the boundary anymore. Also `vm_size()` does not crash anymore for programs
+with procedures.
+
+### Benchmark
+
+[`bench/`](bench) measures the VM directly in C (without JVM/JNA), the S2
+programs are compiled with the uberjar to bytecode first:
+
+``` bash
+cd bench
+make                # requires the uberjar (make) in ../target
+```
+
+Results (best of 5, GCC 13, x86-64):
+
+| Program  | original (-O0) | -O2      | -O2 + patches | speed-up |
+|----------|---------------:|---------:|--------------:|---------:|
+| fib(22)  |        56.4 ms |  33.6 ms |       26.5 ms |     2.1x |
+| loop 300k|       230.8 ms | 143.3 ms |      100.0 ms |     2.3x |
+| select   |        23.7 ms |  13.9 ms |        9.6 ms |     2.5x |
+| Ack(2,300)|      182.3 ms | 105.2 ms |       79.8 ms |     2.3x |
+
+The memory usage of the VM (`vm_size`, ~1.1 kB for these programs) did not
+change.
+
 Run the following command to install the `S2c` to `/usr/local/bin`.
 
 ``` bash

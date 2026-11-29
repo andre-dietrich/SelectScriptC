@@ -1,0 +1,30 @@
+From 98697337b503d14631241bec9492ae399523e160 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:53:35 +0000
+Subject: [PATCH 2/2] Build the VM with -O2
+
+The library was built without optimization (-O0), -O2 makes the VM
+1.6-1.7x faster.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01FAbNLK6J96iqH2xnKy2U9g
+---
+ Makefile | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/Makefile b/Makefile
+index bdd1e62..b986f9d 100644
+--- a/Makefile
++++ b/Makefile
+@@ -5,7 +5,7 @@ ECHO	 = echo
+ 
+ DEFINES= -DS2_DEBUG #-DS2_LIST -DS2_SET
+ 
+-CFLAGS = -Wall -Wextra -g -I./ -I./dynamiC $(DEFINES) #-Os
++CFLAGS = -Wall -Wextra -O2 -g -I./ -I./dynamiC $(DEFINES) #-Os
+ OBJLIB = libS2.so
+ 
+ SRC  = $(wildcard vm*.c)
+-- 
+2.43.0
+

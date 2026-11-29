@@ -1,0 +1,50 @@
+From 39ad03be32b937d5b78c3fda5a2f0dccc930c919 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 18:53:35 +0000
+Subject: [PATCH 2/3] Fix crash in dyn_size for procedures without info string
+
+dyn_size called dyn_strlen(NULL) for every procedure without an info
+string (vm_size crashed for nearly every program with PROC), the copied
+bytecode of procedures is now counted as well. dyn_fct_free leaked the
+bytecode of procedures with a length of exactly DYN_FCT_PROC bytes.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01FAbNLK6J96iqH2xnKy2U9g
+---
+ dynamic.c          | 6 +++++-
+ dynamic_function.c | 2 +-
+ 2 files changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/dynamic.c b/dynamic.c
+index f2636f1..b46eebf 100644
+--- a/dynamic.c
++++ b/dynamic.c
+@@ -198,7 +198,11 @@ dyn_uint dyn_size (const dyn_c* dyn)
+         }
+         case FUNCTION: {
+             bytes += sizeof(dyn_fct);
+-            bytes += dyn_strlen(dyn->data.fct->info) + 1;
++            if (dyn->data.fct->info)
++                bytes += dyn_strlen(dyn->data.fct->info) + 1;
++            // procedures store a copy of their bytecode, type is its length
++            if (dyn->data.fct->type >= DYN_FCT_PROC)
++                bytes += dyn->data.fct->type;
+             break;
+         }
+     }
+diff --git a/dynamic_function.c b/dynamic_function.c
+index be26fcf..ebbc9d9 100644
+--- a/dynamic_function.c
++++ b/dynamic_function.c
+@@ -62,7 +62,7 @@ trilean dyn_set_fct(dyn_c* dyn, void *ptr, const dyn_ushort type, dyn_const_str
+ 
+ void dyn_fct_free(dyn_c* dyn)
+ {
+-    if (dyn->data.fct->type > DYN_FCT_PROC) {
++    if (dyn->data.fct->type >= DYN_FCT_PROC) {
+         free(dyn->data.fct->ptr);
+     }
+ 
+-- 
+2.43.0
+
